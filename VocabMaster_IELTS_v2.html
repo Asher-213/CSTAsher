@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VocabMaster - 雅思听写训练</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+      --panel-bg: rgba(30, 41, 59, 0.85);
+      --text: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-dim: #64748b;
+      --border: #334155;
+      --slot-border: #475569;
+      --accent: #818cf8;
+      --accent-glow: rgba(129, 140, 248, 0.3);
+      --accent-light: #312e81;
+      --correct: #34d399;
+      --correct-glow: rgba(52, 211, 153, 0.3);
+      --wrong: #f87171;
+      --wrong-glow: rgba(248, 113, 113, 0.3);
+      --card-bg: #1e293b;
+      --card-bg-hover: #263348;
+      --shadow: 0 25px 45px rgba(0,0,0,0.5);
+      --toast-bg: rgba(30, 41, 59, 0.95);
+      --kbd-bg: rgba(51, 65, 85, 0.8);
+      --kbd-border: #475569;
+      --skip-color: #fbbf24;
+      --repeat-color: #a78bfa;
+      --newword-color: #34d399;
+      --srs-new: #60a5fa;
+      --srs-learning: #fbbf24;
+      --srs-review: #a78bfa;
+      --srs-mastered: #34d399;
+    }
+    body.light {
+      --bg: #f0f4ff;
+      --bg-gradient: linear-gradient(135deg, #f0f4ff 0%, #e8eeff 50%, #f0f4ff 100%);
+      --panel-bg: rgba(255,255,255,0.85);
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-dim: #94a3b8;
+      --border: #e2e8f0;
+      --slot-border: #cbd5e1;
+      --accent: #6366f1;
+      --accent-glow: rgba(99, 102, 241, 0.2);
+      --accent-light: #eef2ff;
+      --correct: #10b981;
+      --correct-glow: rgba(16, 185, 129, 0.2);
+      --wrong: #ef4444;
+      --wrong-glow: rgba(239, 68, 68, 0.2);
+      --card-bg: #ffffff;
+      --card-bg-hover: #f8fafc;
+      --shadow: 0 25px 45px rgba(0,0,0,0.08);
+      --toast-bg: rgba(255, 255, 255, 0.95);
+      --kbd-bg: rgba(241, 245, 249, 0.9);
+      --kbd-border: #cbd5e1;
+      --skip-color: #f59e0b;
+      --repeat-color: #7c3aed;
+      --newword-color: #059669;
+      --srs-new: #3b82f6;
+      --srs-learning: #f59e0b;
+      --srs-review: #7c3aed;
+      --srs-mastered: #059669;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Segoe UI', 'PingFang SC', 'Noto Sans SC', Roboto, sans-serif;
+      background: var(--bg-gradient);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      transition: background 0.4s, color 0.4s;
+      color: var(--text);
+    }
+    .container {
+      width: 100%;
+      max-width: 960px;
+      background: var(--panel-bg);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-radius: 28px;
+      box-shadow: var(--shadow), 0 0 0 1px rgba(255,255,255,0.08);
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: background 0.4s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ===== Header ===== */
+    .header-row { display: flex; justify-content: space-between; align-items: center; }
+    h1 {
+      font-size: 1.35rem; font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), #c084fc);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      letter-spacing: -0.02em;
+    }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .streak-badge {
+      display: flex; align-items: center; gap: 4px;
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      color: white; padding: 4px 10px; border-radius: 20px;
+      font-size: 0.8rem; font-weight: 700;
+    }
+    .dark-toggle {
+      cursor: pointer; background: var(--card-bg); border: 1px solid var(--border);
+      font-size: 1.1rem; padding: 6px 10px; border-radius: 12px; transition: all 0.2s;
+    }
+    .dark-toggle:hover { background: var(--card-bg-hover); }
+
+    /* ===== Top Controls ===== */
+    .top-controls {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px;
+    }
+    .mode-group, .tool-group {
+      display: flex; gap: 4px; background: var(--card-bg); border-radius: 14px; padding: 3px; border: 1px solid var(--border);
+    }
+    .mode-btn, .tool-btn {
+      border: none; background: transparent; padding: 7px 12px; border-radius: 11px;
+      font-size: 0.8rem; font-weight: 500; color: var(--text-secondary); cursor: pointer;
+      transition: all 0.2s; white-space: nowrap;
+    }
+    .mode-btn.active, .tool-btn.active {
+      background: var(--accent); color: white; box-shadow: 0 2px 8px var(--accent-glow);
+    }
+    .mode-btn:focus-visible, .tool-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+    /* ===== Mode Indicator ===== */
+    .mode-indicator {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      background: var(--card-bg); border-radius: 14px; padding: 6px 16px;
+      align-self: center; border: 1px solid var(--border); color: var(--text-secondary);
+      font-size: 0.85rem; flex-wrap: wrap;
+    }
+
+    /* ===== Dictation Panel ===== */
+    .dictation-panel { display: flex; flex-direction: column; gap: 12px; }
+    .dictation-article-select {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center;
+    }
+    .dictation-article-select select, .dictation-article-select .select-style {
+      padding: 8px 14px; border-radius: 14px; border: 1px solid var(--border);
+      background: var(--card-bg); color: var(--text); font-size: 0.85rem; font-weight: 500; cursor: pointer;
+    }
+    .dictation-article-select select:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .dictation-progress {
+      display: flex; align-items: center; justify-content: center; gap: 12px;
+      font-size: 0.85rem; color: var(--text-secondary);
+    }
+    .dictation-sentence-area {
+      background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px;
+      padding: 20px; display: flex; flex-direction: column; gap: 10px;
+    }
+
+    /* ===== Audio Prompt Area ===== */
+    .audio-prompt-area {
+      display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px;
+    }
+    .audio-prompt-icon {
+      font-size: 3rem; cursor: pointer; transition: transform 0.2s; user-select: none;
+    }
+    .audio-prompt-icon:hover { transform: scale(1.1); }
+    .audio-prompt-icon:active { transform: scale(0.95); }
+    .audio-prompt-hint { font-size: 0.85rem; color: var(--text-dim); }
+    .audio-play-count { font-size: 0.75rem; color: var(--text-dim); margin-top: -4px; }
+
+    /* ===== Chinese Hint ===== */
+    .dictation-sentence-cn {
+      font-size: 1.1rem; color: var(--text-secondary); padding: 8px 14px;
+      background: var(--accent-light); border-radius: 10px; text-align: center; line-height: 1.6;
+    }
+    .dictation-sentence-cn.hidden { display: none; }
+
+    /* ===== Correct Answer Display ===== */
+    .dictation-correct-answer {
+      display: none; background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px 18px; font-size: 1.05rem; line-height: 1.7;
+    }
+    .dictation-correct-answer.visible { display: block; }
+    .dictation-correct-answer .correct-label { font-size: 0.8rem; color: var(--correct); font-weight: 600; margin-bottom: 4px; }
+    .dictation-correct-answer .correct-text { color: var(--text); }
+    .dictation-correct-answer .word-correct { color: var(--correct); font-weight: 600; }
+    .dictation-correct-answer .word-wrong { color: var(--wrong); text-decoration: line-through; font-weight: 600; }
+    .dictation-correct-answer .word-missing { color: var(--wrong); background: rgba(248,113,113,0.15); padding: 1px 4px; border-radius: 4px; font-weight: 600; }
+
+    /* ===== Word Meanings ===== */
+    .dictation-word-meanings { display: none; flex-wrap: wrap; gap: 6px; justify-content: center; }
+    .dictation-word-meanings.visible { display: flex; }
+    .dictation-word-meanings .wm-chip {
+      background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 4px 10px; font-size: 0.78rem; color: var(--text-secondary);
+    }
+    .dictation-word-meanings .wm-chip strong { color: var(--accent); margin-right: 4px; }
+
+    /* ===== Typing Area ===== */
+    .dictation-typing-area {
+      width: 100%; min-height: 80px; padding: 14px 18px; border: 2px solid var(--border);
+      border-radius: 12px; background: var(--card-bg); color: var(--text); font-size: 1.05rem;
+      line-height: 1.6; resize: vertical; outline: none; font-family: inherit; transition: border-color 0.2s;
+    }
+    .dictation-typing-area:focus { border-color: var(--accent); }
+    .dictation-typing-area.correct-border { border-color: var(--correct); }
+    .dictation-typing-area.wrong-border { border-color: var(--wrong); }
+    .dictation-typing-area:disabled { opacity: 0.7; cursor: not-allowed; }
+
+    /* ===== Result ===== */
+    .dictation-result { text-align: center; font-weight: 500; min-height: 24px; font-size: 0.95rem; }
+
+    /* ===== SRS Rating ===== */
+    .srs-rating { display: none; justify-content: center; gap: 6px; flex-wrap: wrap; }
+    .srs-rating.visible { display: flex; }
+    .srs-btn {
+      border: 1px solid var(--border); background: var(--card-bg); padding: 6px 12px;
+      border-radius: 12px; font-size: 0.75rem; font-weight: 600; cursor: pointer;
+      transition: all 0.2s; color: var(--text-secondary); display: flex; flex-direction: column;
+      align-items: center; gap: 2px; min-width: 56px;
+    }
+    .srs-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+    .srs-btn .srs-label { font-size: 0.7rem; }
+    .srs-btn .srs-interval { font-size: 0.6rem; opacity: 0.7; }
+    .srs-btn.again { border-color: var(--wrong); color: var(--wrong); }
+    .srs-btn.again:hover { background: rgba(248,113,113,0.1); }
+    .srs-btn.hard { border-color: #fb923c; color: #fb923c; }
+    .srs-btn.hard:hover { background: rgba(251,146,60,0.1); }
+    .srs-btn.good { border-color: var(--accent); color: var(--accent); }
+    .srs-btn.good:hover { background: rgba(129,140,248,0.1); }
+    .srs-btn.easy { border-color: var(--correct); color: var(--correct); }
+    .srs-btn.easy:hover { background: rgba(52,211,153,0.1); }
+
+    /* ===== Controls ===== */
+    .dictation-controls { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+    .action-btn {
+      background: var(--card-bg); border: 1px solid var(--border); padding: 8px 14px;
+      border-radius: 14px; font-size: 0.8rem; font-weight: 500; color: var(--text-secondary);
+      cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 5px;
+    }
+    .action-btn:hover { background: var(--card-bg-hover); border-color: var(--accent); }
+    .action-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .action-btn.primary {
+      background: var(--accent); border-color: var(--accent); color: white;
+      font-weight: 600; box-shadow: 0 2px 10px var(--accent-glow);
+    }
+    .action-btn.primary:hover { filter: brightness(1.1); }
+    .action-btn .btn-kbd { font-size: 0.65rem; opacity: 0.6; background: rgba(255,255,255,0.1); padding: 1px 5px; border-radius: 3px; margin-left: 2px; }
+    .action-btn.skip-btn { border-color: var(--skip-color); color: var(--skip-color); }
+    .action-btn.skip-btn:hover { background: rgba(251,191,36,0.1); }
+    .action-btn.repeat-btn { border-color: var(--repeat-color); color: var(--repeat-color); }
+    .action-btn.repeat-btn:hover { background: rgba(167,139,250,0.1); }
+
+    /* ===== Full Article ===== */
+    .dictation-full-article {
+      display: none; background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px; max-height: 200px; overflow-y: auto;
+      font-size: 0.85rem; line-height: 1.8; color: var(--text-secondary);
+    }
+    .dictation-full-article.visible { display: block; }
+    .dictation-full-article .sent-done { color: var(--correct); }
+    .dictation-full-article .sent-current { color: var(--accent); font-weight: 600; }
+    .dictation-full-article .sent-pending { color: var(--text-dim); }
+
+    /* ===== Shortcuts Bar ===== */
+    .shortcuts-bar { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; padding: 6px 0; }
+    .shortcut-item { display: flex; align-items: center; gap: 4px; font-size: 0.75rem; color: var(--text-dim); }
+    kbd {
+      display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 20px;
+      padding: 0 5px; background: var(--kbd-bg); border: 1px solid var(--kbd-border); border-radius: 4px;
+      font-family: inherit; font-size: 0.7rem; font-weight: 600; color: var(--text-secondary); line-height: 1;
+    }
+
+    /* ===== Toast ===== */
+    .toast-container {
+      position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none;
+    }
+    .toast {
+      background: var(--toast-bg); backdrop-filter: blur(16px); border: 1px solid var(--border);
+      border-radius: 12px; padding: 8px 18px; font-size: 0.85rem; font-weight: 500; color: var(--text);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3); animation: toastIn 0.3s ease, toastOut 0.3s ease 1.5s forwards;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .toast.skip { border-color: var(--skip-color); }
+    .toast.repeat { border-color: var(--repeat-color); }
+    @keyframes toastIn { from { opacity:0; transform:translateY(-12px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes toastOut { from { opacity:1; } to { opacity:0; transform:translateY(-8px); } }
+
+    /* ===== Achievement Toast ===== */
+    .achievement-toast {
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0);
+      z-index: 10000; background: linear-gradient(135deg, #1e1b4b, #312e81);
+      border: 2px solid var(--accent); border-radius: 20px; padding: 24px 32px;
+      text-align: center; box-shadow: 0 0 40px var(--accent-glow);
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .achievement-toast.show { transform: translate(-50%, -50%) scale(1); }
+    .achievement-toast .ach-icon { font-size: 3rem; margin-bottom: 8px; }
+    .achievement-toast .ach-title { font-size: 1.2rem; font-weight: 700; color: var(--accent); }
+    .achievement-toast .ach-desc { font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px; }
+
+    /* ===== Stats Bar ===== */
+    .stats-bar {
+      display: flex; justify-content: space-around; background: var(--card-bg);
+      border-radius: 14px; padding: 8px 12px; border: 1px solid var(--border);
+      font-weight: 500; font-size: 0.85rem; color: var(--text-secondary);
+    }
+    .stats-bar strong { color: var(--text); }
+
+    /* ===== Progress Bar ===== */
+    .progress-bar { width: 100%; height: 6px; background: var(--border); border-radius: 10px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), #c084fc); border-radius: 10px; transition: width 0.4s ease; }
+
+    /* ===== Speed Control ===== */
+    .speed-control { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--text-secondary); }
+    .speed-control input[type="range"] { width: 80px; accent-color: var(--accent); }
+    .speed-label { min-width: 36px; text-align: center; font-weight: 600; color: var(--accent); }
+
+    /* ===== Footer ===== */
+    .footer-note { text-align: center; color: var(--text-dim); font-size: 0.7rem; padding-top: 4px; }
+
+    /* ===== Scrollbar ===== */
+    .dictation-full-article::-webkit-scrollbar { width: 6px; }
+    .dictation-full-article::-webkit-scrollbar-track { background: transparent; }
+    .dictation-full-article::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 600px) {
+      .container { padding: 16px; border-radius: 20px; }
+      h1 { font-size: 1.1rem; }
+      .audio-prompt-icon { font-size: 2.5rem; }
+      .dictation-typing-area { font-size: 0.95rem; min-height: 60px; }
+      .shortcuts-bar { gap: 5px; }
+      .shortcut-item { font-size: 0.65rem; }
+      kbd { min-width: 18px; height: 17px; font-size: 0.6rem; }
+      .srs-btn { min-width: 48px; padding: 4px 8px; }
+    }
+
+    /* ===== Animations ===== */
+    @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.6; } }
+  </style>
+</head>
+
+<body class="light">
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Achievement Toast -->
+<div class="achievement-toast" id="achievementToast">
+  <div class="ach-icon" id="achIcon"></div>
+  <div class="ach-title" id="achTitle"></div>
+  <div class="ach-desc" id="achDesc"></div>
+</div>
+
+<!-- Main Container -->
+<div class="container">
+
+  <!-- Header -->
+  <div class="header-row">
+    <h1>VocabMaster IELTS</h1>
+    <div class="header-right">
+      <div class="streak-badge" id="streakBadge">🔥 <span id="streakCount">0</span>天</div>
+      <button id="darkModeToggle" class="dark-toggle" title="切换深色模式">🌓</button>
+    </div>
+  </div>
+
+  <!-- Mode Selection -->
+  <div class="top-controls">
+    <div class="mode-group" id="modeGroup">
+      <button class="mode-btn active" data-mode="audio-only">🔊 听英文敲英文</button>
+      <button class="mode-btn" data-mode="audio-cn">🔊📖 听英文看中文</button>
+    </div>
+  </div>
+
+  <!-- Mode Indicator -->
+  <div class="mode-indicator">
+    <span id="modeIcon">🔊</span> <span id="modeText">听英文敲英文</span>
+    <span class="speech-status" id="speechStatus"></span>
+  </div>
+
+  <!-- Dictation Panel -->
+  <div class="dictation-panel" id="dictationPanel">
+
+    <!-- Article Select -->
+    <div class="dictation-article-select">
+      <label style="color:var(--text-secondary);font-size:0.85rem;">选择文章：</label>
+      <select id="dictationArticleSelect"></select>
+      <button class="action-btn" id="dictationShowArticleBtn" title="显示/隐藏全文">📄 全文</button>
+    </div>
+
+    <!-- Full Article -->
+    <div class="dictation-full-article" id="dictationFullArticle"></div>
+
+    <!-- Progress -->
+    <div class="progress-bar"><div class="progress-fill" id="dictationProgressFill" style="width:0%"></div></div>
+    <div class="stats-bar">
+      <span>📊 进度 <strong id="dictationProgressText">第 0/0 句</strong></span>
+      <span>✅ 正确 <strong id="dictationCorrectText">0</strong></span>
+      <span>❌ 错误 <strong id="dictationWrongText">0</strong></span>
+      <span>🎯 正确率 <strong id="dictationAccuracyText">--</strong></span>
+    </div>
+
+    <!-- Sentence Area -->
+    <div class="dictation-sentence-area">
+
+      <!-- Audio Prompt -->
+      <div class="audio-prompt-area" id="audioPromptArea">
+        <div class="audio-prompt-icon" id="audioPromptIcon" title="点击朗读 (F2)">🔊</div>
+        <div class="audio-prompt-hint" id="audioPromptHint">点击上方图标或按 F2 朗读句子</div>
+        <div class="audio-play-count" id="audioPlayCount">已播放 0 次</div>
+      </div>
+
+      <!-- Chinese Translation -->
+      <div class="dictation-sentence-cn hidden" id="dictationSentenceCN"></div>
+
+      <!-- Word Meanings -->
+      <div class="dictation-word-meanings" id="dictationWordMeanings"></div>
+
+      <!-- Typing Area -->
+      <textarea class="dictation-typing-area" id="dictationTypingArea" placeholder="在此输入你听到的英文句子..." rows="3"></textarea>
+
+      <!-- Result -->
+      <div class="dictation-result" id="dictationResult"></div>
+
+      <!-- Correct Answer -->
+      <div class="dictation-correct-answer" id="dictationCorrectAnswer">
+        <div class="correct-label">✅ 正确答案：</div>
+        <div class="correct-text" id="dictationCorrectText"></div>
+      </div>
+
+      <!-- SRS Rating -->
+      <div class="srs-rating" id="srsRating">
+        <button class="srs-btn again" data-quality="0"><span>😵</span><span class="srs-label">重来</span><span class="srs-interval">&lt;1m</span></button>
+        <button class="srs-btn hard" data-quality="2"><span>😰</span><span class="srs-label">困难</span><span class="srs-interval">&lt;6m</span></button>
+        <button class="srs-btn good" data-quality="3"><span>😊</span><span class="srs-label">良好</span><span class="srs-interval">&gt;1d</span></button>
+        <button class="srs-btn easy" data-quality="4"><span>😎</span><span class="srs-label">简单</span><span class="srs-interval">&gt;3d</span></button>
+      </div>
+
+    </div>
+
+    <!-- Speed Control -->
+    <div style="display:flex; justify-content:center; align-items:center; gap:16px; flex-wrap:wrap;">
+      <div class="speed-control">
+        <span>语速：</span>
+        <input type="range" id="speedSlider" min="0.5" max="1.5" step="0.1" value="0.85">
+        <span class="speed-label" id="speedLabel">0.85x</span>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="dictation-controls">
+      <button class="action-btn repeat-btn" id="dictationPlayBtn" title="朗读当前句 (F2)">🔊 朗读 <span class="btn-kbd">F2</span></button>
+      <button class="action-btn" id="dictationToggleCNBtn" title="显示/隐藏中文翻译">🇨🇳 译文</button>
+      <button class="action-btn" id="dictationToggleMeaningsBtn" title="显示/隐藏单词释义">📖 释义</button>
+      <button class="action-btn primary" id="dictationCheckBtn" title="检查 (Ctrl+Enter)">✅ 检查 <span class="btn-kbd">Ctrl+Enter</span></button>
+      <button class="action-btn skip-btn" id="dictationNextBtn" title="下一句 (→)">⏭️ 下一句 <span class="btn-kbd">→</span></button>
+      <button class="action-btn" id="dictationPrevBtn" title="上一句 (←)">⏮️ 上一句 <span class="btn-kbd">←</span></button>
+    </div>
+
+  </div>
+
+  <!-- Keyboard Shortcuts Bar -->
+  <div class="shortcuts-bar">
+    <div class="shortcut-item"><kbd>F2</kbd>/<kbd>`</kbd> 朗读</div>
+    <div class="shortcut-item"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> 检查</div>
+    <div class="shortcut-item"><kbd>→</kbd> 下一句</div>
+    <div class="shortcut-item"><kbd>←</kbd> 上一句</div>
+    <div class="shortcut-item"><kbd>1-4</kbd> SRS评分</div>
+    <div class="shortcut-item"><kbd>Esc</kbd> 关闭</div>
+  </div>
+
+  <div class="footer-note">VocabMaster IELTS v2.0 | SM-2 Spaced Repetition | 数据自动保存</div>
+</div>
+
+<script>
+(function() {
+  // ===== Audio Feedback =====
+  let audioCtx = null;
+  function getCtx(){ if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)(); return audioCtx; }
+  function playTone(freq,dur,type='sine'){ const c=getCtx(); const o=c.createOscillator(); const g=c.createGain(); o.type=type; o.frequency.value=freq; g.gain.setValueAtTime(0.15,c.currentTime); g.gain.exponentialRampToValueAtTime(0.01,c.currentTime+dur); o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime+dur); }
+  function playCorrect(){ playTone(880,0.1); setTimeout(()=>playTone(1100,0.1),100); }
+  function playWrong(){ playTone(300,0.15,'square'); setTimeout(()=>playTone(200,0.2,'square'),150); }
+
+  // ===== Toast System =====
+  function showToast(message, type='') {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = 'toast ' + type;
+    toast.textContent = message;
+    container.appendChild(toast);
+    setTimeout(() => { if(toast.parentNode) toast.remove(); }, 2000);
+  }
+
+  // ===== Achievement System =====
+  const ACHIEVEMENTS = [
+    { id:'first_dictation', title:'初试锋芒', desc:'完成第一句听写', icon:'🎧', check: s => s.completedCount >= 1 },
+    { id:'ten_dictations', title:'渐入佳境', desc:'完成10句听写', icon:'📝', check: s => s.completedCount >= 10 },
+    { id:'fifty_dictations', title:'炉火纯青', desc:'完成50句听写', icon:'📚', check: s => s.completedCount >= 50 },
+    { id:'perfect_sentence', title:'一字不差', desc:'完全正确听写一句', icon:'💎', check: s => s.perfectCount >= 1 },
+    { id:'five_perfect', title:'五连完美', desc:'完全正确听写5句', icon:'⭐', check: s => s.perfectCount >= 5 },
+    { id:'streak_3', title:'三日之约', desc:'连续学习3天', icon:'🔥', check: s => s.streak >= 3 },
+    { id:'streak_7', title:'一周坚持', desc:'连续学习7天', icon:'🌟', check: s => s.streak >= 7 },
+    { id:'article_done', title:'文章通关', desc:'完成一整篇文章听写', icon:'🏆', check: s => s.articlesCompleted >= 1 },
+  ];
+
+  function checkAchievements(stateSnapshot) {
+    const unlocked = stateSnapshot.unlockedAchievements || [];
+    for (const a of ACHIEVEMENTS) {
+      if (unlocked.includes(a.id)) continue;
+      if (a.check(stateSnapshot)) {
+        unlocked.push(a.id);
+        showAchievement(a);
+      }
+    }
+    return unlocked;
+  }
+
+  function showAchievement(a) {
+    const toast = document.getElementById('achievementToast');
+    document.getElementById('achIcon').textContent = a.icon;
+    document.getElementById('achTitle').textContent = a.title;
+    document.getElementById('achDesc').textContent = a.desc;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2500);
+  }
+
+  // ===== SM-2 SRS Algorithm =====
+  function sm2(srsItem, quality) {
+    let { easeFactor, interval, repetitions } = srsItem;
+    if (quality >= 3) {
+      if (repetitions === 0) interval = 1;
+      else if (repetitions === 1) interval = 6;
+      else interval = Math.round(interval * easeFactor);
+      repetitions++;
+    } else {
+      repetitions = 0;
+      interval = 1;
+    }
+    easeFactor = Math.max(1.3, easeFactor + (0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02)));
+    return {
+      ...srsItem,
+      easeFactor,
+      interval,
+      repetitions,
+      nextReview: Date.now() + interval * 24 * 60 * 60 * 1000,
+      lastReview: Date.now()
+    };
+  }
+
+  function formatInterval(ms) {
+    const hours = Math.floor(ms / (1000*60*60));
+    if (hours < 1) return '<1h';
+    if (hours < 24) return hours + 'h';
+    const days = Math.floor(hours / 24);
+    if (days < 30) return days + 'd';
+    return Math.floor(days/30) + 'mo';
+  }
+
+  // ===== State Variables =====
+  let dictationMode = 'audio-only';
+  let dictationArticles = [];
+  let currentArticle = null;
+  let currentSentIdx = 0;
+  let dictationCorrect = 0;
+  let dictationWrong = 0;
+  let dictationTotal = 0;
+  let dictationCNVisible = false;
+  let dictationMeaningsVisible = false;
+  let dictationFullArticleVisible = false;
+  let isChecked = false;
+  let playCount = 0;
+  let speechRate = 0.85;
+  let srsData = {};
+  let unlockedAchievements = [];
+  let streak = 0;
+  let lastStudyDate = '';
+  let completedCount = 0;
+  let perfectCount = 0;
+  let articlesCompleted = 0;
+
+  // ===== Speech =====
+  let voices=[], speechReady=false;
+  function loadVoices(){ return new Promise(resolve => { voices=speechSynthesis.getVoices(); if(voices.length) resolve(voices); else speechSynthesis.addEventListener('voiceschanged',()=>{ voices=speechSynthesis.getVoices(); resolve(voices); },{once:true}); }); }
+  async function initSpeech(){ if(speechReady) return true; try{ await loadVoices(); speechSynthesis.resume(); speechReady=true; return true; }catch(e){ return false; } }
+
+  function speakSentence(text){
+    if(!speechSynthesis) return;
+    speechSynthesis.cancel();
+    if(!speechReady) initSpeech();
+    setTimeout(() => {
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US'; u.rate = speechRate; u.volume = 1;
+      const pref = voices.find(v=>v.lang==='en-US') || voices.find(v=>v.lang.startsWith('en'));
+      if(pref) u.voice = pref;
+      const statusEl = document.getElementById('speechStatus');
+      const promptIcon = document.getElementById('audioPromptIcon');
+      u.onstart = () => {
+        if(statusEl) statusEl.textContent='🔊';
+        if(promptIcon) promptIcon.style.animation = 'pulse 1s infinite';
+      };
+      u.onend = () => {
+        if(statusEl) statusEl.textContent='';
+        if(promptIcon) promptIcon.style.animation = '';
+      };
+      u.onerror = () => {
+        if(statusEl) statusEl.textContent='⚠️';
+        if(promptIcon) promptIcon.style.animation = '';
+      };
+      speechSynthesis.speak(u);
+    }, 100);
+  }
+
+  document.addEventListener('click', ()=>initSpeech(), {once:true});
+  document.addEventListener('keydown', ()=>initSpeech(), {once:true});
+
+  // ===== Mode Buttons =====
+  document.querySelectorAll('.mode-btn').forEach(b=>b.addEventListener('click', function(){
+    document.querySelectorAll('.mode-btn').forEach(x=>x.classList.remove('active'));
+    this.classList.add('active');
+    dictationMode = this.dataset.mode;
+    updateModeIndicator();
+    updateChineseDisplay();
+    saveState();
+  }));
+
+  function updateModeIndicator(){
+    if(dictationMode==='audio-only'){
+      document.getElementById('modeIcon').textContent='🔊';
+      document.getElementById('modeText').textContent='听英文敲英文';
+      document.getElementById('audioPromptHint').textContent='点击上方图标或按 F2 朗读句子';
+    } else {
+      document.getElementById('modeIcon').textContent='🔊📖';
+      document.getElementById('modeText').textContent='听英文看中文敲英文';
+      document.getElementById('audioPromptHint').textContent='听英文朗读，参考中文翻译，输入英文';
+    }
+  }
+
+  function updateChineseDisplay(){
+    const cnEl = document.getElementById('dictationSentenceCN');
+    if(dictationMode === 'audio-cn' && currentArticle){
+      cnEl.classList.remove('hidden');
+      if(!dictationCNVisible) dictationCNVisible = true;
+    } else if(dictationMode === 'audio-only'){
+      if(!dictationCNVisible) cnEl.classList.add('hidden');
+    }
+  }
+
+  // ===== Streak =====
+  function updateStreak() {
+    const today = new Date().toISOString().slice(0,10);
+    if (lastStudyDate === today) return;
+    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0,10);
+    if (lastStudyDate === yesterday) {
+      streak++;
+    } else if (lastStudyDate !== today) {
+      streak = 1;
+    }
+    lastStudyDate = today;
+    document.getElementById('streakCount').textContent = streak;
+  }
+
+  // ===== Load IELTS Data =====
+  let ieltsDataLoaded = false;
+  function loadIeltsData(){
+    if(ieltsDataLoaded) return;
+    const ieltsFiles = ['data-23.js','data-24.js','data-25.js'];
+    window.ieltsArticles = window.ieltsArticles || [];
+    let loaded = 0;
+    ieltsFiles.forEach(f => {
+      const s = document.createElement('script');
+      s.src = f;
+      s.onload = () => {
+        loaded++;
+        if(typeof ieltsArticle !== 'undefined' && Array.isArray(ieltsArticle)){
+          window.ieltsArticles = window.ieltsArticles.concat(ieltsArticle);
+          ieltsArticle = undefined;
+        }
+        if(loaded === ieltsFiles.length){
+          ieltsDataLoaded = true;
+          loadDictationArticles();
+        }
+      };
+      s.onerror = () => { loaded++; if(loaded === ieltsFiles.length){ ieltsDataLoaded = true; loadDictationArticles(); } };
+      document.head.appendChild(s);
+    });
+  }
+
+  // ===== Dictation Logic =====
+  function loadDictationArticles(){
+    const select = document.getElementById('dictationArticleSelect');
+    select.innerHTML = '';
+    if(typeof window.ieltsArticles !== 'undefined' && Array.isArray(window.ieltsArticles)){
+      dictationArticles = window.ieltsArticles;
+    } else {
+      dictationArticles = [];
+    }
+    if(dictationArticles.length === 0){
+      select.innerHTML = '<option>暂无文章，请添加数据文件 (data-23.js 等)</option>';
+      return;
+    }
+    dictationArticles.forEach((art, idx) => {
+      const opt = document.createElement('option');
+      opt.value = idx;
+      opt.textContent = `${art.title} (${art.band || 'Band 8'})`;
+      select.appendChild(opt);
+    });
+    select.addEventListener('change', () => {
+      loadDictationArticle(parseInt(select.value));
+    });
+
+    // Restore state or load first
+    const saved = loadState();
+    if(saved && saved.articleIdx !== undefined && saved.articleIdx < dictationArticles.length){
+      select.value = saved.articleIdx;
+      loadDictationArticle(saved.articleIdx);
+      if(saved.sentIdx !== undefined) currentSentIdx = saved.sentIdx;
+      renderDictationSentence();
+    } else {
+      loadDictationArticle(0);
+    }
+  }
+
+  function loadDictationArticle(idx){
+    if(idx < 0 || idx >= dictationArticles.length) return;
+    currentArticle = dictationArticles[idx];
+    currentSentIdx = 0;
+    dictationCorrect = 0;
+    dictationWrong = 0;
+    dictationTotal = 0;
+    dictationCNVisible = (dictationMode === 'audio-cn');
+    dictationMeaningsVisible = false;
+    dictationFullArticleVisible = false;
+    document.getElementById('dictationWordMeanings').classList.remove('visible');
+    document.getElementById('dictationFullArticle').classList.remove('visible');
+    renderDictationSentence();
+    renderDictationFullArticle();
+    saveState();
+  }
+
+  function renderDictationSentence(){
+    if(!currentArticle) return;
+    const sents = currentArticle.sentences;
+    if(currentSentIdx >= sents.length) currentSentIdx = sents.length - 1;
+    if(currentSentIdx < 0) currentSentIdx = 0;
+    const sent = sents[currentSentIdx];
+
+    // Reset state
+    isChecked = false;
+    playCount = 0;
+
+    // Progress
+    document.getElementById('dictationProgressText').textContent = `第 ${currentSentIdx+1}/${sents.length} 句`;
+    const accText = dictationTotal > 0 ? `${Math.round(dictationCorrect/dictationTotal*100)}%` : '--';
+    document.getElementById('dictationAccuracyText').textContent = accText;
+    document.getElementById('dictationCorrectText').textContent = dictationCorrect;
+    document.getElementById('dictationWrongText').textContent = dictationWrong;
+    document.getElementById('dictationProgressFill').style.width = `${sents.length>0?((currentSentIdx+1)/sents.length)*100:0}%`;
+
+    // Audio prompt area - reset
+    document.getElementById('audioPlayCount').textContent = '已播放 0 次';
+
+    // Chinese translation
+    const cnEl = document.getElementById('dictationSentenceCN');
+    cnEl.textContent = sent.cn;
+    if(dictationMode === 'audio-cn' || dictationCNVisible){
+      cnEl.classList.remove('hidden');
+    } else {
+      cnEl.classList.add('hidden');
+    }
+
+    // Word meanings
+    renderDictationWordMeanings(sent);
+
+    // Clear typing area
+    const typingArea = document.getElementById('dictationTypingArea');
+    typingArea.value = '';
+    typingArea.className = 'dictation-typing-area';
+    typingArea.disabled = false;
+    document.getElementById('dictationResult').textContent = '';
+
+    // Hide correct answer and SRS
+    document.getElementById('dictationCorrectAnswer').classList.remove('visible');
+    document.getElementById('srsRating').classList.remove('visible');
+
+    // Auto-play audio
+    playAudio();
+
+    // Update full article view
+    renderDictationFullArticle();
+
+    // Focus on typing area
+    setTimeout(() => typingArea.focus(), 500);
+  }
+
+  function playAudio(){
+    if(!currentArticle) return;
+    const sent = currentArticle.sentences[currentSentIdx];
+    playCount++;
+    document.getElementById('audioPlayCount').textContent = `已播放 ${playCount} 次`;
+    speakSentence(sent.en);
+  }
+
+  function renderDictationWordMeanings(sent){
+    const container = document.getElementById('dictationWordMeanings');
+    const wm = currentArticle.wordMeanings || {};
+    const words = sent.en.split(/\s+/).map(w => w.replace(/[^a-zA-Z'-]/g, '').toLowerCase()).filter(w => w.length > 0);
+    const uniqueWords = [...new Set(words)];
+    const chips = uniqueWords.filter(w => wm[w]).map(w => `<span class="wm-chip"><strong>${w}</strong>${wm[w]}</span>`);
+    container.innerHTML = chips.join('');
+    if(dictationMeaningsVisible && chips.length > 0) container.classList.add('visible');
+    else container.classList.remove('visible');
+  }
+
+  function renderDictationFullArticle(){
+    if(!currentArticle) return;
+    const container = document.getElementById('dictationFullArticle');
+    const sents = currentArticle.sentences;
+    container.innerHTML = sents.map((s, i) => {
+      let cls = 'sent-pending';
+      if(i < currentSentIdx) cls = 'sent-done';
+      else if(i === currentSentIdx) cls = 'sent-current';
+      return `<span class="${cls}">${s.en} </span>`;
+    }).join('');
+  }
+
+  function checkDictationSentence(){
+    if(!currentArticle || isChecked) return;
+    const sent = currentArticle.sentences[currentSentIdx];
+    const typingArea = document.getElementById('dictationTypingArea');
+    const resultEl = document.getElementById('dictationResult');
+    const userText = typingArea.value.trim();
+
+    if(!userText){
+      resultEl.innerHTML = '<span style="color:#f59e0b;">请先输入你听到的句子</span>';
+      return;
+    }
+
+    isChecked = true;
+    typingArea.disabled = true;
+
+    const correctText = sent.en.replace(/\s+/g, ' ').trim();
+    const userNorm = userText.replace(/\s+/g, ' ').trim();
+    dictationTotal++;
+
+    // Calculate word-level comparison
+    const correctWords = correctText.toLowerCase().replace(/[^a-z0-9\s']/g, '').split(/\s+/);
+    const userWords = userNorm.toLowerCase().replace(/[^a-z0-9\s']/g, '').split(/\s+/);
+
+    let matchCount = 0;
+    for(let i = 0; i < Math.min(correctWords.length, userWords.length); i++){
+      if(correctWords[i] === userWords[i]) matchCount++;
+    }
+    const similarity = correctWords.length > 0 ? matchCount / correctWords.length : 0;
+
+    // Build diff display
+    const diffHtml = buildDiffHtml(correctText, userNorm);
+
+    if(similarity >= 0.9){
+      dictationCorrect++;
+      completedCount++;
+      if(similarity >= 1.0) perfectCount++;
+      typingArea.className = 'dictation-typing-area correct-border';
+      resultEl.innerHTML = '<span style="color:var(--correct);">✔️ 非常好！几乎完全正确！</span>';
+      playCorrect();
+      // Show SRS rating
+      document.getElementById('srsRating').classList.add('visible');
+    } else if(similarity >= 0.6){
+      dictationTotal--; // Don't count partial as a full attempt
+      isChecked = false;
+      typingArea.disabled = false;
+      typingArea.className = 'dictation-typing-area wrong-border';
+      resultEl.innerHTML = `<span style="color:#f59e0b;">⚠️ 部分正确（${Math.round(similarity*100)}%），再听一次试试</span>`;
+    } else {
+      dictationWrong++;
+      completedCount++;
+      typingArea.className = 'dictation-typing-area wrong-border';
+      resultEl.innerHTML = '<span style="color:var(--wrong);">❌ 差距较大，请查看正确答案</span>';
+      playWrong();
+      // Show SRS rating
+      document.getElementById('srsRating').classList.add('visible');
+    }
+
+    // Show correct answer with diff
+    document.getElementById('dictationCorrectText').innerHTML = diffHtml;
+    document.getElementById('dictationCorrectAnswer').classList.add('visible');
+
+    // Update accuracy
+    const accText = dictationTotal > 0 ? `${Math.round(dictationCorrect/dictationTotal*100)}%` : '--';
+    document.getElementById('dictationAccuracyText').textContent = accText;
+    document.getElementById('dictationCorrectText').textContent = dictationCorrect;
+    document.getElementById('dictationWrongText').textContent = dictationWrong;
+
+    // Update streak and check achievements
+    updateStreak();
+    unlockedAchievements = checkAchievements({ completedCount, perfectCount, streak, articlesCompleted, unlockedAchievements });
+    saveState();
+  }
+
+  function buildDiffHtml(correctText, userText){
+    const correctWords = correctText.split(/\s+/);
+    const userWords = userText.toLowerCase().replace(/[^a-z0-9\s']/g, '').split(/\s+/);
+    const correctWordsClean = correctText.toLowerCase().replace(/[^a-z0-9\s']/g, '').split(/\s+/);
+
+    let html = '';
+    const userUsed = new Array(userWords.length).fill(false);
+
+    for(let i = 0; i < correctWords.length; i++){
+      const cleanWord = correctWordsClean[i];
+      let found = false;
+      for(let j = 0; j < userWords.length; j++){
+        if(!userUsed[j] && userWords[j] === cleanWord){
+          userUsed[j] = true;
+          found = true;
+          break;
+        }
+      }
+      if(found){
+        html += `<span class="word-correct">${correctWords[i]}</span> `;
+      } else {
+        html += `<span class="word-missing">${correctWords[i]}</span> `;
+      }
+    }
+
+    // Show extra words from user
+    for(let j = 0; j < userWords.length; j++){
+      if(!userUsed[j]){
+        html += `<span class="word-wrong">${userWords[j]}</span> `;
+      }
+    }
+
+    return html;
+  }
+
+  // ===== SRS Rating Handler =====
+  function handleSRSRating(quality) {
+    if (!currentArticle) return;
+    const sent = currentArticle.sentences[currentSentIdx];
+    const sentKey = `${currentArticle.title}_${currentSentIdx}`;
+    if (!srsData[sentKey]) {
+      srsData[sentKey] = { easeFactor: 2.5, interval: 0, repetitions: 0, nextReview: 0, lastReview: 0 };
+    }
+    srsData[sentKey] = sm2(srsData[sentKey], quality);
+    document.getElementById('srsRating').classList.remove('visible');
+    const intervalText = formatInterval(srsData[sentKey].nextReview - Date.now());
+    showToast(`📅 下次复习：${intervalText}后`, 'repeat');
+    saveState();
+  }
+
+  // SRS rating buttons
+  document.querySelectorAll('.srs-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const quality = parseInt(btn.dataset.quality);
+      handleSRSRating(quality);
+    });
+  });
+
+  function nextDictationSentence(){
+    if(!currentArticle) return;
+    if(currentSentIdx < currentArticle.sentences.length - 1){
+      currentSentIdx++;
+      renderDictationSentence();
+    } else {
+      articlesCompleted++;
+      unlockedAchievements = checkAchievements({ completedCount, perfectCount, streak, articlesCompleted, unlockedAchievements });
+      showToast('🎉 文章听写完成！');
+      saveState();
+    }
+  }
+
+  function prevDictationSentence(){
+    if(!currentArticle) return;
+    if(currentSentIdx > 0){
+      currentSentIdx--;
+      renderDictationSentence();
+    }
+  }
+
+  // ===== State Persistence =====
+  function saveState(){
+    const state = {
+      mode: dictationMode,
+      articleIdx: currentArticle ? dictationArticles.indexOf(currentArticle) : 0,
+      sentIdx: currentSentIdx,
+      dictationCorrect, dictationWrong, dictationTotal,
+      speechRate,
+      dictationCNVisible,
+      dictationMeaningsVisible,
+      srsData,
+      unlockedAchievements,
+      streak, lastStudyDate,
+      completedCount, perfectCount, articlesCompleted
+    };
+    localStorage.setItem('ielts-dictation-state-v2', JSON.stringify(state));
+  }
+
+  function loadState(){
+    const raw = localStorage.getItem('ielts-dictation-state-v2');
+    if(!raw) return null;
+    try{
+      const state = JSON.parse(raw);
+      dictationMode = state.mode || 'audio-only';
+      dictationCNVisible = state.dictationCNVisible || false;
+      dictationMeaningsVisible = state.dictationMeaningsVisible || false;
+      speechRate = state.speechRate || 0.85;
+      dictationCorrect = state.dictationCorrect || 0;
+      dictationWrong = state.dictationWrong || 0;
+      dictationTotal = state.dictationTotal || 0;
+      srsData = state.srsData || {};
+      unlockedAchievements = state.unlockedAchievements || [];
+      streak = state.streak || 0;
+      lastStudyDate = state.lastStudyDate || '';
+      completedCount = state.completedCount || 0;
+      perfectCount = state.perfectCount || 0;
+      articlesCompleted = state.articlesCompleted || 0;
+
+      // Restore mode buttons
+      document.querySelectorAll('.mode-btn').forEach(b=>{
+        b.classList.toggle('active', b.dataset.mode === dictationMode);
+      });
+      updateModeIndicator();
+
+      // Restore speed
+      document.getElementById('speedSlider').value = speechRate;
+      document.getElementById('speedLabel').textContent = speechRate.toFixed(2) + 'x';
+
+      // Restore streak
+      document.getElementById('streakCount').textContent = streak;
+
+      return state;
+    }catch(e){
+      return null;
+    }
+  }
+
+  // ===== Button Events =====
+  document.getElementById('dictationPlayBtn').addEventListener('click', playAudio);
+  document.getElementById('audioPromptIcon').addEventListener('click', playAudio);
+
+  document.getElementById('dictationToggleCNBtn').addEventListener('click', () => {
+    dictationCNVisible = !dictationCNVisible;
+    const cnEl = document.getElementById('dictationSentenceCN');
+    cnEl.classList.toggle('hidden', !dictationCNVisible);
+    saveState();
+  });
+
+  document.getElementById('dictationToggleMeaningsBtn').addEventListener('click', () => {
+    dictationMeaningsVisible = !dictationMeaningsVisible;
+    const wmEl = document.getElementById('dictationWordMeanings');
+    wmEl.classList.toggle('visible', dictationMeaningsVisible);
+    saveState();
+  });
+
+  document.getElementById('dictationCheckBtn').addEventListener('click', checkDictationSentence);
+  document.getElementById('dictationNextBtn').addEventListener('click', nextDictationSentence);
+  document.getElementById('dictationPrevBtn').addEventListener('click', prevDictationSentence);
+
+  document.getElementById('dictationShowArticleBtn').addEventListener('click', () => {
+    dictationFullArticleVisible = !dictationFullArticleVisible;
+    document.getElementById('dictationFullArticle').classList.toggle('visible', dictationFullArticleVisible);
+  });
+
+  // Speed slider
+  document.getElementById('speedSlider').addEventListener('input', function(){
+    speechRate = parseFloat(this.value);
+    document.getElementById('speedLabel').textContent = speechRate.toFixed(2) + 'x';
+    saveState();
+  });
+
+  // Dark mode
+  document.getElementById('darkModeToggle').addEventListener('click', () => {
+    document.body.classList.toggle('light');
+    const isLight = document.body.classList.contains('light');
+    document.getElementById('darkModeToggle').textContent = isLight ? '🌓' : '☀️';
+    localStorage.setItem('ieltsDictationDarkMode', isLight ? 'light' : 'dark');
+  });
+  if(localStorage.getItem('ieltsDictationDarkMode')==='dark') {
+    document.body.classList.remove('light');
+    document.getElementById('darkModeToggle').textContent = '☀️';
+  }
+
+  // ===== Keyboard Shortcuts =====
+  document.addEventListener('keydown', e => {
+    // SRS rating keys
+    if(document.getElementById('srsRating').classList.contains('visible')) {
+      if(e.key==='1') { handleSRSRating(0); e.preventDefault(); return; }
+      if(e.key==='2') { handleSRSRating(2); e.preventDefault(); return; }
+      if(e.key==='3') { handleSRSRating(3); e.preventDefault(); return; }
+      if(e.key==='4') { handleSRSRating(4); e.preventDefault(); return; }
+    }
+
+    if(e.key === 'Escape'){
+      const modal = document.querySelector('.modal');
+      if(modal){ modal.remove(); e.preventDefault(); return; }
+    }
+
+    // In textarea
+    if(e.target.tagName === 'TEXTAREA'){
+      if(e.key === 'Enter' && (e.ctrlKey || e.metaKey)){
+        e.preventDefault();
+        if(!isChecked) checkDictationSentence();
+        else nextDictationSentence();
+      }
+      return;
+    }
+
+    if(e.target.tagName === 'SELECT') return;
+
+    if(e.key === 'F2' || e.key === '`'){
+      e.preventDefault();
+      playAudio();
+    }
+    if(e.key === 'ArrowRight'){
+      e.preventDefault();
+      nextDictationSentence();
+    }
+    if(e.key === 'ArrowLeft'){
+      e.preventDefault();
+      prevDictationSentence();
+    }
+  });
+
+  // ===== Initialize =====
+  loadIeltsData();
+})();
+</script>
+</body>
+</html>
